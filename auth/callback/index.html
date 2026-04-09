@@ -1,0 +1,138 @@
+<!doctype html>
+   <html lang="en">
+     <head>
+       <meta charset="utf-8" />
+       <title>Open PawLens</title>
+       <meta name="viewport" content="width=device-width, initial-scale=1" />
+       <style>
+         :root {
+           --bg: #fafaf7;
+           --surface: #fffdf9;
+           --text: #24364a;
+           --muted: #4a6278;
+           --primary: #2b7a78;
+           --primary-light: #dceffc;
+           --border: #e1eaf3;
+         }
+
+         * {
+           box-sizing: border-box;
+         }
+
+         body {
+           margin: 0;
+           font-family: Arial, sans-serif;
+           background: var(--bg);
+           color: var(--text);
+           min-height: 100vh;
+           display: grid;
+           place-items: center;
+           padding: 24px;
+         }
+
+         .card {
+           width: 100%;
+           max-width: 520px;
+           background: var(--surface);
+           border: 1px solid var(--border);
+           border-radius: 24px;
+           padding: 32px 24px;
+           box-shadow: 0 12px 30px rgba(111, 143, 176, 0.12);
+         }
+
+         h1 {
+           margin: 0 0 12px;
+           color: var(--primary);
+           font-size: 32px;
+           line-height: 1.2;
+         }
+
+         p {
+           margin: 0 0 16px;
+           line-height: 1.6;
+         }
+
+         .muted {
+           color: var(--muted);
+         }
+
+         .button {
+           display: inline-block;
+           background: var(--primary);
+           color: white;
+           text-decoration: none;
+           padding: 14px 22px;
+           border-radius: 999px;
+           font-weight: bold;
+           margin-top: 8px;
+         }
+
+         .secondary {
+           display: inline-block;
+           margin-top: 12px;
+           color: var(--primary);
+           text-decoration: none;
+           background: var(--primary-light);
+           padding: 12px 18px;
+           border-radius: 999px;
+           font-weight: bold;
+         }
+
+         .hidden {
+           display: none;
+         }
+
+         code {
+           word-break: break-word;
+         }
+       </style>
+     </head>
+     <body>
+       <div class="card">
+         <h1>Open PawLens</h1>
+         <p id="message">
+           We’re ready to finish your email verification in the app.
+         </p>
+
+         <a id="openApp" class="button hidden" href="#">Open PawLens</a>
+         <br />
+         <a id="retry" class="secondary hidden" href="#">Try again</a>
+
+         <p id="error" class="muted hidden">
+           This verification link looks incomplete or expired.
+         </p>
+
+         <p class="muted" style="margin-top: 20px">
+           If the app does not open automatically, tap <strong>Open PawLens</strong>.
+         </p>
+       </div>
+
+       <script>
+         const params = new URLSearchParams(window.location.search);
+         const tokenHash = params.get("token_hash");
+         const type = params.get("type");
+
+         const openApp = document.getElementById("openApp");
+         const retry = document.getElementById("retry");
+         const error = document.getElementById("error");
+         const message = document.getElementById("message");
+
+         if (!tokenHash || !type) {
+           error.classList.remove("hidden");
+           message.textContent = "We couldn't find a valid verification token in this link.";
+         } else {
+           const appUrl =
+             `pawlens://signup-confirmation?token_hash=${encodeURIComponent(tokenHash)}&type=${encodeURIComponent(type)}`;
+
+           openApp.href = appUrl;
+           retry.href = appUrl;
+           openApp.classList.remove("hidden");
+           retry.classList.remove("hidden");
+
+           setTimeout(() => {
+             window.location.href = appUrl;
+           }, 400);
+         }
+       </script>
+     </body>
+   </html>
